@@ -5,6 +5,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox
 import customtkinter as ctk
 import fitz  # PyMuPDF
+import utils
 
 try:
     import pyi_splash
@@ -98,32 +99,11 @@ class CompressorApp(ctk.CTk):
         self.quality_label.configure(text=text)
 
     def select_file(self):
-        file = filedialog.askopenfilename(filetypes=[("Arquivos PDF", "*.pdf")])
+        file = utils.file_pick() 
         if file:
             self.selected_path = file
             self.label.configure(text=os.path.basename(file))
             self.btn_run.configure(state="normal")
-
-    '''Compressão por Rasterização'''
-    def raster_compress(self, input_path, output_path, intensity):
-        # Mapeia a intensidade para DPI e Qualidade JPEG
-        # Invertemos: se intensity é 100, DPI e Quality devem ser baixos.
-        dpi = int(150 - (intensity * 0.8)) 
-        quality = int(100 - intensity)     
-        if quality < 5: quality = 5 # Garante que não fique ilegível
-        
-        doc = fitz.open(input_path)
-        new_doc = fitz.open()
-
-        for page in doc:
-            pix = page.get_pixmap(dpi=dpi)
-            img_data = pix.tobytes("jpg", jpg_quality=quality)
-            new_page = new_doc.new_page(width=page.rect.width, height=page.rect.height)
-            new_page.insert_image(page.rect, stream=img_data)
-
-        new_doc.save(output_path, garbage=4, deflate=True)
-        new_doc.close()
-        doc.close()
 
     def run_process(self):
         self.status_label.configure(text="Reduzindo... Aguarde.")
@@ -135,7 +115,7 @@ class CompressorApp(ctk.CTk):
         
         try:
             old_size = os.path.getsize(self.selected_path) / 1024
-            self.raster_compress(self.selected_path, final_path, self.comp_slider.get())
+            utils.raster_compress(self.selected_path, final_path, self.comp_slider.get())
             new_size = os.path.getsize(final_path) / 1024
             economia = 100 - (new_size / old_size * 100)
 
