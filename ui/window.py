@@ -2,6 +2,10 @@ import os
 import sys
 import customtkinter as ctk
 from tkinter import filedialog, messagebox
+from time import sleep
+from ui.views.header import HeaderView
+from ui.views.footer import FooterView
+from ui.views.main_view import MainView
 
 try:
     import pyi_splash
@@ -9,7 +13,7 @@ except ImportError:
     pyi_splash = None
 
 class CompressorApp(ctk.CTk):
-    def __init__(self, controller):
+    def __init__(self, controller, **kwargs):
         super().__init__()
         self.controller = controller
         self._VERSION = "1.3"
@@ -22,42 +26,29 @@ class CompressorApp(ctk.CTk):
         
     def _create_widgets(self):
         """Orquestrador da criação da interface."""
-        self._setup_header_elements()
-        self._setup_main_controls()
-        self._setup_footer_elements()
-        
-        self.selected_path = None
-
-    def _setup_header_elements(self):
-        """Configura elementos do topo (Sobre)."""
-        self.about_label = ctk.CTkLabel(
-            self, text="Sobre", text_color="gray", 
-            font=("Arial", 10), cursor="hand2"
+        self.header = HeaderView(
+            self, version=self._VERSION
         )
-        self.about_label.place(relx=1.0, x=-10, y=10, anchor="ne")
+        self.header.pack(
+            fill='x',
+            side='top'
+        )
         
-        # Binds de eventos separados para clareza
-        self.about_label.bind("<Button-1>", lambda e: self._about_this())
-        self.about_label.bind("<Enter>", lambda e: self._toggle_label_hover(True))
-        self.about_label.bind("<Leave>", lambda e: self._toggle_label_hover(False))
+        self.footer = FooterView(
+            self, version=self._VERSION,
+        )
+        self.footer.pack(
+            fill='x',
+            side='bottom'
+        )
 
-    def _about_this(self):
-        """Exibe uma caixa de diálogo com informações sobre o aplicativo."""
-        try:
-            info = (
-                "Compressor PDF (ultra-leve)\n"
-                f"Versão: {self._VERSION}\n\n"
-                "Descrição: Reduz o tamanho de PDFs por rasterização das páginas.\n"
-                "Interface: CustomTkinter; Processamento: PyMuPDF (fitz).\n\n"
-                "Licença: AGPL-3.0-or-later\n"
-                "Considere a licença das dependências ao distribuir um executável.\n"
-                "\n\n\n"
-                "Desenvolvido por Pedro Figur"
-            )
-            messagebox.showinfo("Sobre", info)
-        except Exception as e:
-            # fallback simples
-            messagebox.showinfo("Sobre", "Compressor PDF. Erro observado:\n" + str(e))
+        self.main_view = MainView(
+            self,
+            footer=self.footer,
+            controller=self.controller
+        )
+        self.main_view.pack(padx=10)
+        self.selected_path = None
 
     def _setup_main_controls(self):
         """Configura os controles centrais de compressão."""
@@ -105,20 +96,6 @@ class CompressorApp(ctk.CTk):
         elif value <= 75: text = "Intensidade: Muito Forte"
         else: text = "Intensidade: Extrema (Mínimo Tamanho)"
         self.slider_label.configure(text=text)
-
-    def _setup_footer_elements(self):
-        """Configura rodapé e etiquetas de status."""
-        self.info_label = ctk.CTkLabel(
-            self, text="Aguardando arquivo...", 
-            text_color="gray"
-        )
-        self.info_label.pack(pady=10)
-
-        self.version_label = ctk.CTkLabel(
-            self, text=f"Versão: {self._VERSION}", 
-            text_color="gray", font=("Arial", 10)
-        )
-        self.version_label.place(relx=1.0, rely=1.0, x=-10, y=-10, anchor="se")
 
     def _toggle_label_hover(self, is_hovering: bool):
         """Gerencia o efeito visual do hover (Responsabilidade Única)."""

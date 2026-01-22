@@ -16,7 +16,9 @@ class CompressorEngine(ICompressor):
         for page in doc:
             pix = page.get_pixmap(dpi=dpi)
             img_data = pix.tobytes('jpg', jpg_quality=quality)
-            new_page = new_doc.new_page(width=page.rect.width, height=page.rect.height)
+            new_page = new_doc.new_page(
+                width=page.rect.width, height=page.rect.height
+            )
             new_page.insert_image(page.rect, stream=img_data)
 
         new_doc.save(output_path, garbage=4, deflate=True)
