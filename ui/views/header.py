@@ -35,7 +35,9 @@ class HeaderView(ctk.CTkFrame):
                 "Descrição: Reduz o tamanho de PDFs por rasterização das páginas.\n"
                 "Interface: CustomTkinter; Processamento: PyMuPDF (fitz).\n\n"
                 "Licença: AGPL-3.0-or-later\n"
-                "Desenvolvido por Pedro Figur"
+                "Desenvolvido por Pedro Figur\n\n\n\n"
+                "*Evite usar as compressões mais extremas mínima e máxima, pois elas podem"
+                " comprometer a qualidade do PDF."
             )
             messagebox.showinfo("Sobre", info)
         except Exception as e:

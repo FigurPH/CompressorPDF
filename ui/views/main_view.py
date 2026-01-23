@@ -1,5 +1,5 @@
 import customtkinter as ctk
-from core.controller import MainViewController
+from core.controller_main_view import MainViewController
 from tkinter import messagebox
 
 class MainView(ctk.CTkFrame):
@@ -7,7 +7,7 @@ class MainView(ctk.CTkFrame):
         super().__init__(master, fg_color="transparent", **kwargs)
 
         self.footer = footer
-        self.controller = controller
+        self.CompressionController = controller
 
         self._setup_widgets()
         self._pack_widgets()
@@ -60,11 +60,13 @@ class MainView(ctk.CTkFrame):
         self.btn_run.configure(
             command=self._on_run_click
         )
+        
     def _on_select_click(self):
         self.selected_path = MainViewController(
                 self.footer,
                 self.btn_run
             ).on_select_click()
+
     def _update_slider_label(self, value):
         ranges = [
             (0, "Intensidade: Mínima (Alta Qualidade*)"),
@@ -86,7 +88,7 @@ class MainView(ctk.CTkFrame):
         self.btn_run.configure(state="disabled")
         self.footer.info_label.configure(text="Processando...")
         
-        self.controller.run_compression_task(
+        self.CompressionController.run_compression_task(
             self.selected_path,
             self.slider.get(),
             self._on_success,

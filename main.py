@@ -1,6 +1,6 @@
 from ui.window import CompressorApp
 from core.engine import CompressorEngine
-from core.controller import CompressionController
+from core.controller_compression import CompressionController
 
 if __name__ == "__main__":
     # 1. Cria o motor técnico (Low level)

@@ -5,6 +5,11 @@
 __pycache__/
 *.py[cod]
 *$py.class
+*.pyo
+*.pyc
+*.pyd
+*.pyw
+*.spec
 
 # C extensions
 *.so
