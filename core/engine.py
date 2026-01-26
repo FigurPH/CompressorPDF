@@ -4,11 +4,13 @@ from .interfaces import ICompressor
 
 class CompressorEngine(ICompressor):
     def compress(self, input_path, output_path, intensity) -> int:
+        input_path = os.path.normpath(input_path)
+        output_path = os.path.normpath(output_path)
+        
         # Mapeia a intensidade para DPI e Qualidade JPEG
-        # Invertemos: se intensity é 100, DPI e Quality devem ser baixos.
         dpi = int(150 - (intensity * 0.8)) 
         quality = int(100 - intensity)     
-        if quality < 5: quality = 5 # Garante que não fique ilegível
+        if quality < 15: quality = 15 # Garante que não fique ilegível
         
         doc = fitz.open(input_path)
         new_doc = fitz.open()
@@ -24,6 +26,19 @@ class CompressorEngine(ICompressor):
         new_doc.save(output_path, garbage=4, deflate=True)
         new_doc.close()
         doc.close()
-
         return os.path.getsize(output_path)
     
+    def merge(self, input_paths, output_path) -> int:
+        input_paths = [os.path.normpath(p) for p in input_paths]
+        output_path = os.path.normpath(output_path)
+        
+        new_doc = fitz.open()
+
+        for pdf_path in input_paths:
+                with fitz.open(pdf_path) as pdf:
+                    new_doc.insert_pdf(pdf)
+            
+        new_doc.save(output_path)
+        new_doc.close()
+
+        return output_path
