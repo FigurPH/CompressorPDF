@@ -16,7 +16,7 @@ class CompressorApp(ctk.CTk):
     def __init__(self, controller, **kwargs):
         super().__init__()
         self.controller = controller
-        self._VERSION = "1.3"
+        self._VERSION = "1.4"
         self._setup_main_window()
         self._create_widgets()
         
