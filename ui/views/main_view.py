@@ -8,6 +8,7 @@ class MainView(ctk.CTkFrame):
 
         self.footer = footer
         self.CompressionController = controller
+        self.ViewController = MainViewController()
 
         self._setup_widgets()
         self._pack_widgets()
@@ -16,11 +17,18 @@ class MainView(ctk.CTkFrame):
     def _setup_widgets(self):
         """Configura os elementos centrais da tela"""
         
-        # Nome do programa
-        ctk.CTkLabel(
-            self, text='PDF Toolbox',
-            font=("Arial", 18, "bold")
-        ).pack(pady=20)
+        # Seletor de modo
+        self.mode_frame = ctk.CTkFrame(self, fg_color="transparent")
+
+        self.mode_segmented = ctk.CTkSegmentedButton(
+            self.mode_frame,
+            values=["Compactar", "Unir e Compactar"],
+            width=400,
+            height=30,
+            command=self._on_mode_changed
+        )
+        self.mode_segmented.set("Compactar")  # Valor padrão
+        self.mode_segmented.pack(fill="x", padx=20)
 
         # Botão de seleção
         self.btn_select = ctk.CTkButton(
@@ -48,6 +56,7 @@ class MainView(ctk.CTkFrame):
         )
         
     def _pack_widgets(self):
+        self.mode_frame.pack(pady=10, fill="x")
         self.btn_select.pack(pady=10)
         self.slider_label.pack(pady=(20,0))
         self.slider.pack(pady=30)
@@ -61,11 +70,18 @@ class MainView(ctk.CTkFrame):
             command=self._on_run_click
         )
         
+    def _on_mode_changed(self, value):
+        self.ViewController.on_mode_changed(
+            value=value,
+            operation_mode = self.mode_segmented.get()
+        )
+
     def _on_select_click(self):
-        self.selected_path = MainViewController(
-                self.footer,
-                self.btn_run
-            ).on_select_click()
+        self.selected_path = self.ViewController.on_select_click_controller(
+            operation_mode=self.mode_segmented.get(),
+            footer=self.footer,
+            btn_run=self.btn_run
+        )
 
     def _update_slider_label(self, value):
         ranges = [
@@ -92,7 +108,8 @@ class MainView(ctk.CTkFrame):
             self.selected_path,
             self.slider.get(),
             self._on_success,
-            self._on_error
+            self._on_error,
+            operation_mode=self.mode_segmented.get()
         )
 
     def _on_success(self, reduction, old_size, new_size):

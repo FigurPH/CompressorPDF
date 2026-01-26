@@ -19,7 +19,8 @@ class CompressorApp(ctk.CTk):
         self._VERSION = "1.3"
         self._setup_main_window()
         self._create_widgets()
-
+        
+        # Close splash screen if it exists
         if pyi_splash:
             pyi_splash.close()
 
@@ -32,8 +33,6 @@ class CompressorApp(ctk.CTk):
         x = (screen_width // 2) - (500 // 2)
         y = (screen_height // 2) - (420 // 2)
         self.geometry(f"500x420+{x}+{y}")
-
-        
 
     def _create_widgets(self):
         """Orquestrador da criação da interface."""

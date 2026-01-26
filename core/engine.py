@@ -1,9 +1,12 @@
 import fitz
 import os
+from time import sleep
 from .interfaces import ICompressor
 
 class CompressorEngine(ICompressor):
     def compress(self, input_path, output_path, intensity) -> int:
+        input_path = os.path.normpath(input_path)
+        output_path = os.path.normpath(output_path)
         # Mapeia a intensidade para DPI e Qualidade JPEG
         # Invertemos: se intensity é 100, DPI e Quality devem ser baixos.
         dpi = int(150 - (intensity * 0.8)) 
@@ -26,4 +29,26 @@ class CompressorEngine(ICompressor):
         doc.close()
 
         return os.path.getsize(output_path)
+    
+    def merge(self, input_paths, output_path) -> int:
+        input_paths = [os.path.normpath(p) for p in input_paths]
+        output_path = os.path.normpath(output_path)
+        new_doc = fitz.open()
+        n_pages = 0
+
+        for pdf_path in input_paths:
+                with fitz.open(pdf_path) as pdf:
+                    new_doc.insert_pdf(pdf)
+                    n_pages += 1
+            
+        new_doc.save(output_path)
+        new_doc.close()
+
+        self.compress(
+             input_path=output_path,
+             output_path=old_output_path,
+             intensity=intensity
+        )
+
+        return output_path
     
